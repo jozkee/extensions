@@ -43,11 +43,12 @@ Base the category on the issue content, not on its title prefix or labels alone.
 
 ## Output
 
-Return exactly one JSON object, without surrounding prose, using this shape. Keep `category`, all three criteria, and stable enums; replace illustrative values with findings. Each criterion's evidence is an array of `{ "url": "...", "finding": "..." }` objects; use empty arrays for missing evidence.
+Return exactly one JSON object, without surrounding prose, using this shape. Keep `category`, all three criteria, and stable enums; replace illustrative values with findings. Each criterion's evidence is an array of `{ "url": "...", "finding": "..." }` objects; use empty arrays for missing evidence. Set `model` to the model that performed this assessment: the one your orchestrator explicitly assigned, or one the runtime reliably exposes. Otherwise, including in Auto mode without a concrete model, use `null`. Never guess.
 
 ```json
 {
   "issue_url": "https://github.com/dotnet/extensions/issues/123",
+  "model": null,
   "category": "bug",
   "status": "needs-info",
   "criteria": {

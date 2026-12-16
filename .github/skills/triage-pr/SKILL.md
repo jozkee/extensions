@@ -47,11 +47,12 @@ Assess `quick_win` separately as `yes`, `no`, or `unknown`; it never changes `st
 
 ## Output
 
-Return exactly one JSON object, without surrounding prose, using this shape. Keep all fields, including `category`, and stable enums; replace illustrative values with findings. Each `evidence` is an array of `{ "url": "...", "finding": "..." }` objects; use empty arrays for missing evidence.
+Return exactly one JSON object, without surrounding prose, using this shape. Keep all fields, including `category`, and stable enums; replace illustrative values with findings. Each `evidence` is an array of `{ "url": "...", "finding": "..." }` objects; use empty arrays for missing evidence. Set `model` to the model that performed this assessment: the one your orchestrator explicitly assigned, or one the runtime reliably exposes. Otherwise, including in Auto mode without a concrete model, use `null`. Never guess.
 
 ```json
 {
   "pr_url": "https://github.com/dotnet/extensions/pull/123",
+  "model": null,
   "linked_issues": ["https://github.com/dotnet/extensions/issues/122"],
   "category": "bug",
   "status": "needs-info",

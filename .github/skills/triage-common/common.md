@@ -23,7 +23,7 @@ A reasonable workaround preserves the required scenario with acceptable effort, 
 Use `not-met` when evidence establishes a disqualifying condition: e.g., a verified reasonable workaround for either adoption/impact criterion, no earlier stable release with the working behavior, or, for a PR, a new capability with no existing scenario to regress. Use `unknown` when decision-critical evidence is missing or conflicting: missing adoption/impact evidence or an unverified workaround is `unknown`. For a PR, absence of a linked issue alone is not a disqualifier.
 
 - `ASAP`: at least one criterion is `met`. For an issue, recommend prioritized deeper investigation/fixing, not a promised fix or a confirmed root cause. For a PR, recommend prioritized review, not approval or a confirmed fix.
-- `needs-info`: no criterion is `met` and at least one is `unknown`; identify the smallest questions/checks needed to decide.
+- `needs-info`: no criterion is `met` and at least one is `unknown`; each `unknown` criterion's `missing_info` names the smallest questions/checks needed to decide it.
 - `normal-backlog`: all criteria are `not-met`. Retain an issue without an ASAP recommendation; review a PR through the normal queue.
 
 ## Category
@@ -42,7 +42,11 @@ Set `model` to the model that performed this assessment: the one your orchestrat
 
 ## Output
 
-Return exactly one raw JSON object, with no surrounding prose or code fence. Build it from the base example below plus your skill's extra fields: replace `"<item_url_key>"` with your skill's URL key and use your skill's exact top-level key order. Keep all fields and stable enums; replace illustrative values with findings. `criteria` contains only the three criteria; every other field is top-level. Put `criteria` last. Each `evidence` is an array of `{ "url": "...", "finding": "..." }` objects; use empty arrays for missing evidence. Before returning, parse your JSON and confirm its top-level keys exactly match your skill's stated key order: same keys, same order, none missing or extra.
+Return exactly one raw JSON object, with no surrounding prose or code fence. Build it from the base example below plus your skill's extra fields: replace `"<item_url_key>"` with your skill's URL key and use your skill's exact top-level key order. Keep all fields and stable enums; replace illustrative values with findings. `criteria` contains only the three criteria; every other field is top-level. Put `criteria` last. Each `evidence` is an array of `{ "url": "...", "finding": "..." }` objects; use empty arrays for missing evidence.
+
+Each criterion has `missing_info`, a string array: at least one concrete question or evidence check when its `result` is `unknown` (even when the item is `ASAP`), and `[]` when `met` or `not-met`. Top-level `missing_info` holds only item-wide gaps or run failures (including a first-entry `INCOMPLETE: <specific reason>`); do not repeat criterion questions there, and use `[]` when there are none.
+
+Before returning, parse your JSON and confirm: its top-level keys exactly match your skill's stated key order (same keys, same order, none missing or extra); each criterion has `result`, `reason`, `evidence`, and `missing_info`; and every `unknown` criterion has a non-empty `missing_info` while every `met` or `not-met` criterion has `[]`.
 
 Base example:
 
@@ -53,12 +57,12 @@ Base example:
   "category": "bug",
   "status": "needs-info",
   "workaround": { "status": "unknown", "description": "No established workaround.", "limitations": "Feasibility has not been assessed.", "evidence": [] },
-  "missing_info": ["Which stable release worked for this scenario?"],
+  "missing_info": [],
   "next_step": "Request versioned reproduction and adoption/impact context.",
   "criteria": {
-    "regression": { "result": "unknown", "reason": "Working and failing versions are missing.", "evidence": [] },
-    "first_party_adoption": { "result": "unknown", "reason": "Adoption blocker and first-party context are unconfirmed.", "evidence": [] },
-    "broad_customer_impact": { "result": "unknown", "reason": "Customer scope and severity are unconfirmed.", "evidence": [] }
+    "regression": { "result": "unknown", "reason": "Working and failing versions are missing.", "evidence": [], "missing_info": ["Which stable release worked for this scenario, and which release fails?"] },
+    "first_party_adoption": { "result": "unknown", "reason": "Adoption blocker and first-party context are unconfirmed.", "evidence": [], "missing_info": ["Is a named first-party product or team blocked, and in what scenario?"] },
+    "broad_customer_impact": { "result": "unknown", "reason": "Customer scope and severity are unconfirmed.", "evidence": [], "missing_info": ["How many customers hit this, and what is the consequence?"] }
   }
 }
 ```

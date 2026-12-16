@@ -47,7 +47,7 @@ Assess `quick_win` separately as `yes`, `no`, or `unknown`; it never changes `st
 
 ## Output
 
-Return exactly one JSON object, without surrounding prose, using this shape. Keep all fields, including `category`, and stable enums; replace illustrative values with findings. Each `evidence` is an array of `{ "url": "...", "finding": "..." }` objects; use empty arrays for missing evidence. Set `model` to the model that performed this assessment: the one your orchestrator explicitly assigned, or one the runtime reliably exposes. Otherwise, including in Auto mode without a concrete model, use `null`. Never guess.
+Return exactly one raw JSON object, with no surrounding prose or code fence, using this shape. Keep all fields, including `category`, and stable enums; replace illustrative values with findings. `criteria` contains only the three criteria; `workaround`, `quick_win`, `review_state`, `missing_info`, and `next_step` are top-level. Put `criteria` last. Before returning, parse your JSON and confirm its top-level keys exactly match the example. Each `evidence` is an array of `{ "url": "...", "finding": "..." }` objects; use empty arrays for missing evidence. Set `model` to the model that performed this assessment: the one your orchestrator explicitly assigned, or one the runtime reliably exposes. Otherwise, including in Auto mode without a concrete model, use `null`. Never guess.
 
 ```json
 {
@@ -56,15 +56,15 @@ Return exactly one JSON object, without surrounding prose, using this shape. Kee
   "linked_issues": ["https://github.com/dotnet/extensions/issues/122"],
   "category": "bug",
   "status": "needs-info",
-  "criteria": {
-    "regression": { "result": "unknown", "reason": "Working and failing versions are missing.", "evidence": [] },
-    "first_party_adoption": { "result": "unknown", "reason": "Adoption blocker and first-party context are unconfirmed.", "evidence": [] },
-    "broad_customer_impact": { "result": "unknown", "reason": "Customer scope and severity are unconfirmed.", "evidence": [] }
-  },
   "workaround": { "status": "unknown", "description": "No established workaround.", "limitations": "Feasibility has not been assessed.", "evidence": [] },
   "quick_win": { "result": "unknown", "reason": "Review effort and value are unassessed.", "evidence": [] },
   "review_state": "Open, not draft; checks and reviews not yet assessed.",
   "missing_info": ["Which stable release worked for the scenario this PR fixes?"],
-  "next_step": "Confirm versioned reproduction and adoption/impact context before prioritizing review."
+  "next_step": "Confirm versioned reproduction and adoption/impact context before prioritizing review.",
+  "criteria": {
+    "regression": { "result": "unknown", "reason": "Working and failing versions are missing.", "evidence": [] },
+    "first_party_adoption": { "result": "unknown", "reason": "Adoption blocker and first-party context are unconfirmed.", "evidence": [] },
+    "broad_customer_impact": { "result": "unknown", "reason": "Customer scope and severity are unconfirmed.", "evidence": [] }
+  }
 }
 ```

@@ -23,9 +23,9 @@ Evaluate each criterion independently as `met`, `not-met`, or `unknown`:
 | `first_party_adoption` | An identified first-party product/team is blocked from adoption, with a concrete blocking scenario and no reasonable workaround. Do not infer first-party status from the reporter's identity. |
 | `broad_customer_impact` | A severe consequence affects a significant customer population, supported by concrete scope/prevalence evidence, and no reasonable workaround. Votes or severity adjectives alone are insufficient; do not invent a numerical threshold. |
 
-A reasonable workaround preserves the required scenario with acceptable effort, cost, reliability, and supportability. Assess a proposed workaround against the affected users' constraints; an untested suggestion is not an established workaround. Record it as `reasonable`, `not-reasonable`, `none`, or `unknown`, with evidence and limitations. Absence of a workaround in the issue alone does not establish `none`.
+A reasonable workaround preserves the required scenario with acceptable effort, cost, reliability, and supportability. Assess a proposed workaround against the affected users' constraints; an untested suggestion is not an established workaround. Record it as `reasonable`, `not-reasonable`, `none`, or `unknown`, with evidence and limitations. Use `reasonable` only when verified (e.g., in source or a reported successful use) for the affected scenario; a planned, proposed, partial, or inferred workaround is `unknown`. Absence of a workaround in the issue alone does not establish `none`.
 
-Use `not-met` when evidence establishes a disqualifying condition (e.g., a reasonable workaround for either adoption/impact criterion, or no earlier stable release with the working behavior); use `unknown` when decision-critical evidence is missing or conflicting.
+Use `not-met` when evidence establishes a disqualifying condition (e.g., a verified reasonable workaround for either adoption/impact criterion, or no earlier stable release with the working behavior). Use `unknown` when decision-critical evidence is missing or conflicting: missing adoption/impact evidence or an unverified workaround is `unknown`.
 
 - `ASAP`: at least one criterion is `met`; recommend prioritized deeper investigation/fixing, not a promised fix or a confirmed root cause.
 - `needs-info`: no criterion is `met` and at least one is `unknown`; identify the smallest questions/checks needed to decide.
@@ -43,7 +43,7 @@ Base the category on the issue content, not on its title prefix or labels alone.
 
 ## Output
 
-Return exactly one JSON object, without surrounding prose, using this shape. Keep `category`, all three criteria, and stable enums; replace illustrative values with findings. Each criterion's evidence is an array of `{ "url": "...", "finding": "..." }` objects; use empty arrays for missing evidence. Set `model` to the model that performed this assessment: the one your orchestrator explicitly assigned, or one the runtime reliably exposes. Otherwise, including in Auto mode without a concrete model, use `null`. Never guess.
+Return exactly one raw JSON object, with no surrounding prose or code fence, using this shape. Keep `category`, all three criteria, and stable enums; replace illustrative values with findings. `criteria` contains only the three criteria; `workaround`, `missing_info`, and `next_step` are top-level. Put `criteria` last. Before returning, parse your JSON and confirm its top-level keys exactly match the example. Each criterion's evidence is an array of `{ "url": "...", "finding": "..." }` objects; use empty arrays for missing evidence. Set `model` to the model that performed this assessment: the one your orchestrator explicitly assigned, or one the runtime reliably exposes. Otherwise, including in Auto mode without a concrete model, use `null`. Never guess.
 
 ```json
 {
@@ -51,13 +51,13 @@ Return exactly one JSON object, without surrounding prose, using this shape. Kee
   "model": null,
   "category": "bug",
   "status": "needs-info",
+  "workaround": { "status": "unknown", "description": "No established workaround.", "limitations": "Feasibility has not been assessed.", "evidence": [] },
+  "missing_info": ["Which releases work and fail in the same scenario?"],
+  "next_step": "Request versioned reproduction and adoption/impact context.",
   "criteria": {
     "regression": { "result": "unknown", "reason": "Working and failing versions are missing.", "evidence": [] },
     "first_party_adoption": { "result": "unknown", "reason": "Adoption blocker and first-party context are unconfirmed.", "evidence": [] },
     "broad_customer_impact": { "result": "unknown", "reason": "Customer scope and severity are unconfirmed.", "evidence": [] }
-  },
-  "workaround": { "status": "unknown", "description": "No established workaround.", "limitations": "Feasibility has not been assessed.", "evidence": [] },
-  "missing_info": ["Which releases work and fail in the same scenario?"],
-  "next_step": "Request versioned reproduction and adoption/impact context."
+  }
 }
 ```

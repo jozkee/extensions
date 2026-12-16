@@ -25,7 +25,7 @@ The only repository writes allowed in a batch run are `triage/snapshot.json`, th
 
 ## Single item
 
-Determine whether the input is an issue or a PR (ask if ambiguous), apply the matching skill once, and return exactly the skill's output: one JSON object, with no surrounding prose. Do not write repository files.
+Determine whether the input is an issue or a PR (ask if ambiguous), apply the matching skill once, and return exactly the skill's output: one raw JSON object, with no surrounding prose or code fence. Do not write repository files.
 
 ## Query or list
 
